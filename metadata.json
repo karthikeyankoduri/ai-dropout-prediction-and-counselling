@@ -1,0 +1,6 @@
+{
+  "name": "AI Student Success Platform",
+  "description": "AI-Based Student Dropout Prediction and Hybrid Counselling System",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
