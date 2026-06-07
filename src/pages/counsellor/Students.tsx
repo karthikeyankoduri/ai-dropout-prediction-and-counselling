@@ -4,17 +4,15 @@ import { Badge } from '@/src/components/ui/Badge';
 import { Button } from '@/src/components/ui/Button';
 import { Search, Filter, MoreVertical, MessageSquare, Calendar } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
-
-const allStudents = [
-  { id: '1', name: 'Alex Jensen', risk: 'high-risk', gpa: 2.8, attendance: '72%', program: 'Eng', year: '2nd Year', lastInteraction: '2 days ago' },
-  { id: '2', name: 'Maria Garcia', risk: 'at-risk', gpa: 3.1, attendance: '85%', program: 'Sci', year: '3rd Year', lastInteraction: '1 week ago' },
-  { id: '3', name: 'James Wilson', risk: 'safe', gpa: 3.8, attendance: '95%', program: 'Arts', year: '1st Year', lastInteraction: '2 weeks ago' },
-  { id: '4', name: 'Sophie Taylor', risk: 'high-risk', gpa: 2.4, attendance: '65%', program: 'Biz', year: '2nd Year', lastInteraction: 'Today' },
-  { id: '5', name: 'David Chen', risk: 'safe', gpa: 3.9, attendance: '98%', program: 'Eng', year: '4th Year', lastInteraction: '1 month ago' },
-  { id: '6', name: 'Emily Davis', risk: 'at-risk', gpa: 3.0, attendance: '80%', program: 'Arts', year: '2nd Year', lastInteraction: '3 days ago' },
-];
+import { useStudentStore } from '@/src/store/studentStore';
 
 export const Students: React.FC = () => {
+  const students = useStudentStore(state => state.students);
+  const fetchStudents = useStudentStore(state => state.fetchStudents);
+
+  React.useEffect(() => {
+    fetchStudents();
+  }, [fetchStudents]);
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       <div className="flex justify-between items-end">
@@ -39,7 +37,7 @@ export const Students: React.FC = () => {
               className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-gray-400 focus:ring-1 focus:ring-gray-400 transition-all w-80"
             />
           </div>
-          <div className="text-sm text-gray-500 font-medium">Showing {allStudents.length} students</div>
+          <div className="text-sm text-gray-500 font-medium">Showing {students.length} students</div>
         </div>
 
         <div className="overflow-x-auto text-sm">
@@ -56,7 +54,7 @@ export const Students: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {allStudents.map((student) => (
+              {students.map((student) => (
                 <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4 font-medium text-gray-900">
                      <div className="flex items-center gap-3">

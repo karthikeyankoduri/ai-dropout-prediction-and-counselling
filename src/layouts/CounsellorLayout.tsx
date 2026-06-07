@@ -9,7 +9,8 @@ import {
   Settings,
   LayoutDashboard,
   Cpu,
-  LogOut
+  LogOut,
+  Database
 } from 'lucide-react';
 import { AppLayout } from '@/src/components/layout/AppLayout';
 
@@ -20,7 +21,7 @@ export const counsellorNavItems = [
   { name: 'ML Predictor', href: '/counsellor/predictor', icon: Cpu },
   { name: 'Sessions', href: '/counsellor/sessions', icon: CalendarDays },
   { name: 'Analytics', href: '/counsellor/analytics', icon: TrendingUp },
-  { name: 'AI Insights', href: '/counsellor/insights', icon: Lightbulb },
+  { name: 'Students Data', href: '/counsellor/students-data', icon: Database },
   { name: 'Settings', href: '/counsellor/settings', icon: Settings },
   { name: 'Logout', href: '/', icon: LogOut },
 ];

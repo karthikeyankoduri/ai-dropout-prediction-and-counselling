@@ -5,16 +5,18 @@ import { Button } from '@/src/components/ui/Button';
 import { Search, MoreVertical, Calendar, MessageSquare, AlertTriangle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/src/lib/utils';
-
-const mockStudents = [
-  { id: '1', name: 'Alex Jensen', risk: 'high-risk', stress: 85, attendance: '72%', trend: '-1.2', lastInteraction: '2 days ago' },
-  { id: '2', name: 'Maria Garcia', risk: 'at-risk', stress: 60, attendance: '85%', trend: 'Stable', lastInteraction: '1 week ago' },
-  { id: '3', name: 'James Wilson', risk: 'safe', stress: 30, attendance: '95%', trend: '+0.5', lastInteraction: '2 weeks ago' },
-  { id: '4', name: 'Sophie Taylor', risk: 'high-risk', stress: 92, attendance: '65%', trend: '-2.4', lastInteraction: 'Today' },
-  { id: '5', name: 'David Chen', risk: 'safe', stress: 45, attendance: '98%', trend: '+0.2', lastInteraction: '1 month ago' },
-];
+import { useStudentStore } from '@/src/store/studentStore';
 
 export const CounsellorDashboard: React.FC = () => {
+  const students = useStudentStore(state => state.students);
+  const fetchStudents = useStudentStore(state => state.fetchStudents);
+
+  React.useEffect(() => {
+    fetchStudents();
+  }, [fetchStudents]);
+  
+  const highRiskCount = students.filter(s => s.risk === 'high-risk').length;
+  const atRiskCount = students.filter(s => s.risk === 'at-risk').length;
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       {/* Header */}
@@ -26,9 +28,9 @@ export const CounsellorDashboard: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
-          { label: 'Total Students', value: '1,248', trend: '+12 this week' },
-          { label: 'High Risk Cases', value: '24', trend: '+3 this week', alert: true },
-          { label: 'Interventions Pending', value: '18', trend: 'Needs action' },
+          { label: 'Total Students', value: students.length.toString(), trend: 'Active users' },
+          { label: 'High Risk Cases', value: highRiskCount.toString(), trend: 'Needs action', alert: highRiskCount > 0 },
+          { label: 'At Risk Cases', value: atRiskCount.toString(), trend: 'Monitor closely' },
           { label: 'Sessions Today', value: '6', trend: 'Schedule full' },
         ].map((stat, i) => (
           <motion.div 
@@ -100,7 +102,7 @@ export const CounsellorDashboard: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {mockStudents.map((student) => (
+              {students.slice(0, 10).map((student) => (
                 <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4 font-medium text-gray-900">{student.name}</td>
                   <td className="px-6 py-4">

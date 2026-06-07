@@ -3,15 +3,22 @@ import { Card, CardContent } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Badge } from '@/src/components/ui/Badge';
 import { FileText, PlaySquare, Book, Sparkles, ExternalLink, Search } from 'lucide-react';
-
-const resources = [
-  { title: 'Advanced Calculus Concepts', type: 'PDF', icon: FileText, subject: 'Math', duration: '24 pages', aiRecommended: true },
-  { title: 'Physics 101: Quantum Basics', type: 'Video', icon: PlaySquare, subject: 'Physics', duration: '45 mins', aiRecommended: true },
-  { title: 'Complete Guide to React', type: 'E-Book', icon: Book, subject: 'Comp Sci', duration: '120 pages', aiRecommended: false },
-  { title: 'Grammar and Syntax Masterclass', type: 'Course', icon: PlaySquare, subject: 'Literature', duration: '2 hours', aiRecommended: false },
-];
+import { useDiscoveryStore } from '@/src/store/discoveryStore';
 
 export const Resources: React.FC = () => {
+  const displayResources = useDiscoveryStore(state => state.resources);
+  const fetchResources = useDiscoveryStore(state => state.fetchResources);
+  
+  React.useEffect(() => {
+    fetchResources();
+  }, [fetchResources]);
+  
+  const getIcon = (type: string) => {
+     if (type.toLowerCase().includes('video')) return PlaySquare;
+     if (type.toLowerCase().includes('pdf') || type.toLowerCase().includes('article')) return FileText;
+     return Book;
+  };
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       <div>
@@ -38,12 +45,14 @@ export const Resources: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {resources.map((resource, i) => (
+        {displayResources.map((resource, i) => {
+          const Icon = getIcon(resource.type);
+          return (
           <Card key={i} className="hover:border-gray-300 transition-colors cursor-pointer group">
             <CardContent className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <div className="p-3 bg-gray-50 rounded-xl group-hover:bg-gray-100 transition-colors">
-                  <resource.icon className="w-6 h-6 text-gray-700" />
+                  <Icon className="w-6 h-6 text-gray-700" />
                 </div>
                 {resource.aiRecommended && (
                   <Badge className="bg-blue-50 text-blue-700 border border-blue-100 flex items-center gap-1">
@@ -59,13 +68,15 @@ export const Resources: React.FC = () => {
                 <span className="w-1 h-1 rounded-full bg-gray-300" />
                 <span>{resource.duration}</span>
               </div>
-              <Button variant="soft" className="w-full justify-between group-hover:bg-gray-900 group-hover:text-white transition-colors">
-                Open Resource
-                <ExternalLink className="w-4 h-4 opacity-50" />
-              </Button>
+              <a href={resource.link || '#'} target="_blank" rel="noreferrer" className="block w-full">
+                 <Button variant="soft" className="w-full justify-between group-hover:bg-gray-900 group-hover:text-white transition-colors">
+                   Open Resource
+                   <ExternalLink className="w-4 h-4 opacity-50" />
+                 </Button>
+              </a>
             </CardContent>
           </Card>
-        ))}
+        )})}
       </div>
     </div>
   );

@@ -1,16 +1,32 @@
 import React from 'react';
 import { Card, CardContent } from '@/src/components/ui/Card';
-import { Bell, MessageCircle, Calendar, AlertCircle } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
-
-const notifications = [
-  { id: 1, title: 'Upcoming AI Session', message: 'You have a scheduled AI Counselling check-in tomorrow at 4:30 PM.', time: '2 hours ago', type: 'calendar', unread: true },
-  { id: 2, title: 'Assignment Reminder', message: 'Calculus Assignment 4 is due in 3 days. Your progress is currently 10%.', time: '5 hours ago', type: 'alert', unread: true },
-  { id: 3, title: 'New Message from Dr. Doe', message: '"Hi Alex, excellent work on the recent Physics midterm. Let me know if..."', time: 'Yesterday', type: 'message', unread: false },
-  { id: 4, title: 'Scholarship Deadline Approaching', message: 'The Tech Future Leaders Grant closes in 2 weeks. Finish your application.', time: 'Oct 12', type: 'alert', unread: false },
-];
+import { useAuthStore } from '@/src/store/authStore';
+import { db } from '@/src/lib/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 
 export const Notifications: React.FC = () => {
+  const [notifications, setNotifications] = React.useState<any[]>([]);
+  const studentId = useAuthStore(state => state.studentId);
+
+  React.useEffect(() => {
+    const fetchNotifications = async () => {
+      if (!studentId) return;
+      try {
+        const q = query(collection(db, 'notifications'), where('recipient', '==', studentId));
+        const querySnapshot = await getDocs(q);
+        const fetched: any[] = [];
+        querySnapshot.forEach((doc) => {
+          fetched.push({ id: doc.id, ...doc.data() });
+        });
+        setNotifications(fetched);
+      } catch (err) {
+        console.error("Failed to fetch notifications:", err);
+      }
+    };
+    fetchNotifications();
+  }, [studentId]);
+
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-8">
       <div className="flex justify-between items-end border-b border-gray-100 pb-4">
@@ -24,7 +40,7 @@ export const Notifications: React.FC = () => {
       </div>
 
       <div className="space-y-4">
-        {notifications.map((notif) => (
+        {notifications.length > 0 ? notifications.map((notif) => (
           <Card key={notif.id} className={cn("transition-colors", notif.unread ? "bg-white border-blue-100 shadow-sm" : "bg-gray-50/50 border-transparent shadow-none")}>
             <CardContent className="p-4 flex gap-4">
               <div className={cn(
@@ -33,15 +49,12 @@ export const Notifications: React.FC = () => {
                 notif.type === 'message' ? "bg-emerald-100 text-emerald-600" :
                 "bg-amber-100 text-amber-600"
               )}>
-                {notif.type === 'calendar' && <Calendar className="w-5 h-5" />}
-                {notif.type === 'message' && <MessageCircle className="w-5 h-5" />}
-                {notif.type === 'alert' && <AlertCircle className="w-5 h-5" />}
               </div>
               
               <div className="flex-1">
                 <div className="flex justify-between items-start mb-1">
                   <h4 className={cn("font-medium", notif.unread ? "text-gray-900" : "text-gray-700")}>{notif.title}</h4>
-                  <span className="text-xs font-medium text-gray-400">{notif.time}</span>
+                  <span className="text-xs font-medium text-gray-400">{notif.time || 'Just now'}</span>
                 </div>
                 <p className={cn("text-sm", notif.unread ? "text-gray-600" : "text-gray-500")}>{notif.message}</p>
               </div>
@@ -51,7 +64,9 @@ export const Notifications: React.FC = () => {
               )}
             </CardContent>
           </Card>
-        ))}
+        )) : (
+           <div className="text-center text-sm text-gray-500 py-10">No notifications to display.</div>
+        )}
       </div>
     </div>
   );

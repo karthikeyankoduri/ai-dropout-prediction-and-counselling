@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Login } from './pages/Login';
 import { StudentLayout } from './layouts/StudentLayout';
 import { StudentDashboard } from './pages/student/Dashboard';
@@ -15,14 +17,23 @@ import { Students as CounsellorStudents } from './pages/counsellor/Students';
 import { HighRiskCases } from './pages/counsellor/HighRiskCases';
 import { Sessions } from './pages/counsellor/Sessions';
 import { Analytics as CounsellorAnalytics } from './pages/counsellor/Analytics';
-import { AIInsights } from './pages/counsellor/AIInsights';
+import { StudentsData } from './pages/counsellor/StudentsData';
 import { Notifications as CounsellorNotifications } from './pages/counsellor/Notifications';
 import { Settings as CounsellorSettings } from './pages/counsellor/Settings';
 import { MLPredictor } from './pages/counsellor/MLPredictor';
+import { ClassSelection } from './pages/counsellor/ClassSelection';
+import { useAuthStore } from './store/authStore';
 
 export default function App() {
+  const setupFirebase = useAuthStore(state => state.setupFirebase);
+
+  useEffect(() => {
+    setupFirebase();
+  }, [setupFirebase]);
+
   return (
-    <BrowserRouter>
+    <GoogleOAuthProvider clientId="644519773626-s97a7q6hhhlvpq4hkl1517emb1ec5nd3.apps.googleusercontent.com">
+      <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
         
@@ -39,6 +50,8 @@ export default function App() {
           <Route path="*" element={<div className="p-8">Module under construction</div>} />
         </Route>
 
+        <Route path="/counsellor/select-class" element={<ClassSelection />} />
+
         {/* Counsellor Routes */}
         <Route path="/counsellor" element={<CounsellorLayout />}>
           <Route index element={<CounsellorDashboard />} />
@@ -47,13 +60,13 @@ export default function App() {
           <Route path="predictor" element={<MLPredictor />} />
           <Route path="sessions" element={<Sessions />} />
           <Route path="analytics" element={<CounsellorAnalytics />} />
-          <Route path="insights" element={<AIInsights />} />
+          <Route path="students-data" element={<StudentsData />} />
           <Route path="notifications" element={<CounsellorNotifications />} />
           <Route path="settings" element={<CounsellorSettings />} />
           <Route path="*" element={<div className="p-8">Module under construction</div>} />
         </Route>
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </GoogleOAuthProvider>
   );
 }
-

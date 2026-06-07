@@ -1,11 +1,91 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { Badge } from '@/src/components/ui/Badge';
-import { Calendar as CalendarIcon, Clock, User, Video } from 'lucide-react';
+import { Calendar as CalendarIcon, Video, Trash2 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { useSessionStore } from '@/src/store/sessionStore';
 
 export const Sessions: React.FC = () => {
+  const sessions = useSessionStore(state => state.sessions);
+  const fetchSessions = useSessionStore(state => state.fetchSessions);
+  const markCompleted = useSessionStore(state => state.markCompleted);
+  const deleteSession = useSessionStore(state => state.deleteSession);
+  
+  React.useEffect(() => {
+    fetchSessions();
+  }, [fetchSessions]);
+  
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+  const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
+
+  const prevMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  };
+
+  const nextMonth = () => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  };
+
+  const handleDateClick = (day: number) => {
+    setSelectedDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), day));
+  };
+
+  const formatDateString = (d: Date) => {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  const selectedDateStr = formatDateString(selectedDate);
+  const todaysAppointments = sessions.filter(s => s.date === selectedDateStr);
+
+  const renderCalendar = () => {
+    const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    const dates = Array.from({length: daysInMonth}, (_, i) => i + 1);
+    
+    return (
+        <div className="space-y-4 w-full">
+            <div className="flex justify-between items-center">
+                <span className="font-semibold text-gray-900">
+                  {currentDate.toLocaleString('default', { month: 'long' })} {currentDate.getFullYear()}
+                </span>
+                <div className="flex gap-1">
+                    <button onClick={prevMonth} className="p-1 hover:bg-gray-100 rounded text-gray-400">&lt;</button>
+                    <button onClick={nextMonth} className="p-1 hover:bg-gray-100 rounded text-gray-400">&gt;</button>
+                </div>
+            </div>
+            <div className="grid grid-cols-7 gap-1 text-center text-sm">
+                {days.map(d => <div key={d} className="text-gray-500 font-medium py-1">{d}</div>)}
+                {Array.from({length: firstDayOfMonth}).map((_, i) => <div key={`empty-${i}`} />)}
+                {dates.map(d => {
+                    const currentLoopDateStr = formatDateString(new Date(currentDate.getFullYear(), currentDate.getMonth(), d));
+                    const hasSession = sessions.some(s => s.date === currentLoopDateStr);
+                    const isSelected = selectedDate.getDate() === d && selectedDate.getMonth() === currentDate.getMonth() && selectedDate.getFullYear() === currentDate.getFullYear();
+                    
+                    return (
+                      <div 
+                        key={d} 
+                        onClick={() => handleDateClick(d)}
+                        className={cn(
+                          "py-1.5 rounded-full flex flex-col items-center justify-center transition-colors cursor-pointer relative", 
+                          isSelected ? "bg-indigo-600 text-white font-semibold shadow-sm" : "hover:bg-gray-100 text-gray-700",
+                          !isSelected && hasSession ? "font-bold text-indigo-700" : ""
+                        )}
+                      >
+                          {d}
+                          {!isSelected && hasSession && (
+                             <span className="absolute bottom-0 w-1 h-1 rounded-full bg-indigo-500 mb-0.5"></span>
+                          )}
+                      </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+  };
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       <div className="flex justify-between items-end">
@@ -20,13 +100,9 @@ export const Sessions: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-6">
-           <h3 className="font-semibold text-gray-900">Today's Appointments</h3>
-           {[
-             { time: '09:00 AM', end: '09:45 AM', student: 'Maria Garcia', type: 'Check-in', status: 'Completed', virtual: true },
-             { time: '11:30 AM', end: '12:15 PM', student: 'Alex Jensen', type: 'Intervention', status: 'Upcoming', virtual: false },
-             { time: '02:00 PM', end: '03:00 PM', student: 'Sophie Taylor', type: 'Emergency', status: 'Upcoming', virtual: true },
-           ].map((session, i) => (
-             <Card key={i} className={cn("transition-colors", session.status === 'Completed' ? "bg-gray-50/50" : "bg-white")}>
+           <h3 className="font-semibold text-gray-900">Appointments for {selectedDate.toLocaleDateString()}</h3>
+           {todaysAppointments.map((session) => (
+             <Card key={session.id} className={cn("transition-colors", session.status === 'Completed' ? "bg-gray-50/50" : "bg-white")}>
                <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                  <div className="flex items-start gap-4">
                    <div className="w-16 text-center shrink-0">
@@ -49,14 +125,32 @@ export const Sessions: React.FC = () => {
                      <Button variant="outline" className="w-full sm:w-auto text-sm h-9">View Notes</Button>
                    ) : (
                      <>
-                        <Button variant="outline" className="flex-1 sm:flex-none text-sm h-9">Reschedule</Button>
-                        <Button className="flex-1 sm:flex-none text-sm h-9 bg-gray-900">Join</Button>
+                        <Button variant="outline" onClick={() => markCompleted(session.id)} className="flex-1 sm:flex-none text-sm h-9 hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200">Mark Done</Button>
+                        <Button 
+                          className="flex-1 sm:flex-none text-sm h-9 bg-indigo-600 hover:bg-indigo-700"
+                          onClick={() => session.meetLink ? window.open(session.meetLink, '_blank') : alert('No Meet link available for this session.')}
+                        >
+                          Join Meet
+                        </Button>
                      </>
                    )}
+                   <Button 
+                      variant="outline" 
+                      onClick={() => deleteSession(session.id)} 
+                      className="flex-none text-sm h-9 text-red-500 hover:text-red-600 hover:bg-red-50 hover:border-red-200 px-2.5"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
                  </div>
                </CardContent>
              </Card>
            ))}
+           
+           {todaysAppointments.length === 0 && (
+              <div className="p-8 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200 text-gray-500">
+                No appointments scheduled for this date.
+              </div>
+           )}
         </div>
         
         <div className="space-y-6">
@@ -64,29 +158,29 @@ export const Sessions: React.FC = () => {
               <CardHeader className="pb-4">
                  <CardTitle>Calendar Overview</CardTitle>
               </CardHeader>
-              <CardContent>
-                 <div className="bg-gray-50 rounded-xl p-8 border border-gray-100 flex items-center justify-center text-gray-400 font-medium text-sm">
-                    Mini Calendar Component
+               <CardContent>
+                 <div className="bg-white rounded-xl p-4 border border-gray-100 flex items-center justify-center">
+                    {renderCalendar()}
                  </div>
               </CardContent>
            </Card>
            
            <Card>
               <CardHeader className="pb-4">
-                 <CardTitle>Availability</CardTitle>
+                 <CardTitle>Availability for {selectedDate.toLocaleDateString()}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-600">Total Slots Today</span>
+                    <span className="text-gray-600">Total Slots</span>
                     <span className="font-semibold">8</span>
                  </div>
                  <div className="flex justify-between items-center text-sm">
                     <span className="text-gray-600">Booked Slots</span>
-                    <span className="font-semibold text-amber-600">6</span>
+                    <span className="font-semibold text-amber-600">{todaysAppointments.length}</span>
                  </div>
                  <div className="flex justify-between items-center text-sm">
                     <span className="text-gray-600">Available Slots</span>
-                    <span className="font-semibold text-emerald-600">2</span>
+                    <span className="font-semibold text-emerald-600">{8 - todaysAppointments.length}</span>
                  </div>
               </CardContent>
            </Card>
