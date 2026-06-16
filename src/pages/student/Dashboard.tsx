@@ -100,9 +100,9 @@ export const StudentDashboard: React.FC = () => {
   if (!studentData) {
      return (
         <div className="p-8 max-w-7xl mx-auto h-[80vh] flex flex-col items-center justify-center text-center">
-           <BrainCircuit className="w-16 h-16 text-gray-300 mb-4" />
-           <h2 className="text-2xl font-semibold text-gray-900">Awaiting Data</h2>
-           <p className="text-gray-500 mt-2 max-w-md">Your counsellor has not uploaded your dataset yet. Please check back later.</p>
+           <BrainCircuit className="w-16 h-16 text-gray-300 dark:text-slate-700 mb-4" />
+           <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-50">Awaiting Data</h2>
+           <p className="text-gray-500 dark:text-slate-400 mt-2 max-w-md">Your counsellor has not uploaded your dataset yet. Please check back later.</p>
         </div>
      );
   }
@@ -125,9 +125,9 @@ export const StudentDashboard: React.FC = () => {
   const riskScore = mlData?.riskScore || 0;
   
   const getRiskColor = (risk: string) => {
-     if (risk === 'high-risk') return 'text-rose-600 bg-rose-50 border-rose-200';
-     if (risk === 'at-risk') return 'text-amber-600 bg-amber-50 border-amber-200';
-     return 'text-emerald-600 bg-emerald-50 border-emerald-200';
+     if (risk === 'high-risk') return 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30 border-rose-200 dark:border-rose-800';
+     if (risk === 'at-risk') return 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800';
+     return 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800';
   };
 
   return (
@@ -139,10 +139,10 @@ export const StudentDashboard: React.FC = () => {
         className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center"
       >
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900 tracking-tight">Welcome back, {studentName}.</h2>
-          <p className="text-gray-500 mt-1">Here's your academic overview for this week.</p>
+          <h2 className="text-2xl font-semibold text-gray-900 dark:text-slate-50 tracking-tight">Welcome back, {studentName}.</h2>
+          <p className="text-gray-500 dark:text-slate-400 mt-1">Here's your academic overview for this week.</p>
         </div>
-        <div className={cn("flex items-center gap-3 px-4 py-2 rounded-2xl border shadow-sm", getRiskColor(riskStatus).replace('text-', 'bg-white text-'))}>
+        <div className={cn("flex items-center gap-3 px-4 py-2 rounded-2xl border shadow-sm", getRiskColor(riskStatus).replace('text-', 'bg-white dark:bg-slate-900 text-'))}>
           <div className="flex flex-col">
             <span className="text-xs font-medium uppercase tracking-wider opacity-70">AI Risk Status</span>
             <span className={cn("text-sm font-semibold capitalize", getRiskColor(riskStatus).split(' ')[0])}>
@@ -170,17 +170,17 @@ export const StudentDashboard: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
           >
-            <Card className="h-full border border-gray-100/50 shadow-sm">
+            <Card className="h-full border border-gray-100/50 dark:border-slate-800 shadow-sm">
               <CardContent className="p-5 flex flex-col justify-between h-full">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">{stat.label}</p>
+                <p className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">{stat.label}</p>
                 <div className="mt-3 flex items-center justify-between">
                   <div className="flex items-baseline gap-2">
-                    <h3 className="text-2xl font-bold">{stat.value}</h3>
-                    {stat.sub && <span className="text-xs font-medium text-gray-500">{stat.sub}</span>}
+                    <h3 className="text-2xl font-bold dark:text-slate-50">{stat.value}</h3>
+                    {stat.sub && <span className="text-xs font-medium text-gray-500 dark:text-slate-400">{stat.sub}</span>}
                   </div>
                   <span className={cn(
                     "text-[10px] font-bold px-1.5 py-0.5 rounded-full",
-                    stat.isPositive ? "text-emerald-600 bg-emerald-50" : "text-amber-700 bg-amber-50"
+                    stat.isPositive ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30" : "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30"
                   )}>
                     {stat.trend}
                   </span>
@@ -267,23 +267,23 @@ export const StudentDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm border-gray-100/50">
+        <Card className="shadow-sm border-gray-100/50 dark:border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle>Upcoming Tasks</CardTitle>
-            <Button variant="ghost" size="icon"><Calendar className="w-4 h-4" /></Button>
+            <Button variant="ghost" size="icon"><Calendar className="w-4 h-4 text-gray-500 dark:text-slate-400" /></Button>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {schedule.length > 0 ? schedule.slice(0, 3).map((task) => (
-                <div key={task.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100">
+                <div key={task.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors border border-transparent hover:border-gray-100 dark:hover:border-slate-800">
                   <div className="flex flex-col gap-1">
-                    <span className="text-sm font-medium text-gray-900">{task.title}</span>
-                    <span className="text-xs text-gray-500">{task.time}</span>
+                    <span className="text-sm font-medium text-gray-900 dark:text-slate-200">{task.title}</span>
+                    <span className="text-xs text-gray-500 dark:text-slate-400">{task.time}</span>
                   </div>
                   <Badge variant={!task.completed ? 'warning' : 'success'} className="hidden sm:inline-flex">{task.type}</Badge>
                 </div>
               )) : (
-                <div className="text-sm text-gray-500 p-3 text-center">No upcoming tasks.</div>
+                <div className="text-sm text-gray-500 dark:text-slate-400 p-3 text-center">No upcoming tasks.</div>
               )}
             </div>
           </CardContent>

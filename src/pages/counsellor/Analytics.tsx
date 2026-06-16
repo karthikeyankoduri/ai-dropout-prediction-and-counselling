@@ -13,8 +13,10 @@ export const Analytics: React.FC = () => {
   const [studentYears, setStudentYears] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
+    if (counsellorClass) {
+      fetchStudents();
+    }
+  }, [fetchStudents, counsellorClass]);
 
   useEffect(() => {
     const fetchYears = async () => {

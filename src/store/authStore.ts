@@ -26,19 +26,27 @@ export const useAuthStore = create<AuthState>()(
       counsellorEmail: null,
       counsellorClass: null,
       googleAccessToken: null,
-      loginStudent: (studentId) => set({ userType: 'student', studentId, counsellorEmail: null, counsellorClass: null, googleAccessToken: null }),
+      loginStudent: (studentId) => {
+        // Sign out of any lingering Firebase session to prevent background state overrides
+        signOut(auth).catch(() => {});
+        set({ userType: 'student', studentId, counsellorEmail: null, counsellorClass: null, googleAccessToken: null });
+      },
       loginCounsellor: (email, token) => set((state) => ({ userType: 'counsellor', counsellorEmail: email, studentId: null, counsellorClass: null, googleAccessToken: token || state.googleAccessToken })),
       setCounsellorClass: (className) => set({ counsellorClass: className }),
       logout: () => {
         if (get().userType === 'counsellor') {
-          signOut(auth);
+          signOut(auth).catch(() => {});
         }
         set({ userType: null, studentId: null, counsellorEmail: null, counsellorClass: null, googleAccessToken: null });
       },
       setupFirebase: () => {
         onAuthStateChanged(auth, (user) => {
           if (user && user.email) {
-            set({ userType: 'counsellor', counsellorEmail: user.email, studentId: null });
+            // Only auto-login as counsellor if we are not actively logged in as a student.
+            // This prevents a background Firebase token refresh from wiping the student session.
+            if (get().userType !== 'student') {
+              set({ userType: 'counsellor', counsellorEmail: user.email, studentId: null });
+            }
           } else {
             // If Firebase auth is logged out, but we are a counsellor, logout.
             // If we are a student, we don't care about Firebase auth state.

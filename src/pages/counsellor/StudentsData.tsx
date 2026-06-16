@@ -22,6 +22,8 @@ export const StudentsData: React.FC = () => {
   const { setStudents } = useStudentStore();
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const fetchStudents = useStudentStore(state => state.fetchStudents);
+
   useEffect(() => {
     const fetchFromFirebase = async () => {
       if (!counsellorClass) return;
@@ -47,6 +49,8 @@ export const StudentsData: React.FC = () => {
           });
         });
         setCsvData(data);
+        // Also load ML-processed students so Dashboard/Students/Analytics pages are populated
+        await fetchStudents();
       } catch (err) {
         console.error("Failed to load from firebase", err);
       } finally {
@@ -55,7 +59,7 @@ export const StudentsData: React.FC = () => {
     };
     
     fetchFromFirebase();
-  }, [counsellorClass, setCsvData]);
+  }, [counsellorClass, setCsvData, fetchStudents]);
 
   const syncToDatabase = async (inputData?: any) => {
     const dataToSync = Array.isArray(inputData) ? inputData : csvData;
@@ -217,7 +221,7 @@ export const StudentsData: React.FC = () => {
          program: mappedStudent.class,
          year: mappedStudent.year,
          attendance: `${f.attendancePercentage}%`,
-         gpa: Number((f.internalMarks / 100 * 4.0).toFixed(2)),
+         gpa: mappedStudent.cgpa,
          stress: f.stressLevel * 10,
          trend: 'Stable',
          lastInteraction: 'Just now',
@@ -382,6 +386,8 @@ export const StudentsData: React.FC = () => {
                     });
                   });
                   setCsvData(data);
+                  // Also refresh ML-processed students
+                  fetchStudents();
                 }).catch(console.error).finally(() => setIsFetching(false));
               }
             }}

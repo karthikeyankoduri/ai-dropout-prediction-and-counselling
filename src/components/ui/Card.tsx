@@ -6,7 +6,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     <div
       ref={ref}
       className={cn(
-        "bg-white rounded-2xl border border-[#E5E7EB] shadow-sm",
+        "bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 shadow-sm transition-colors",
         className
       )}
       {...props}
@@ -19,7 +19,7 @@ export const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("px-6 py-4 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-2", className)}
+      className={cn("px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-2", className)}
       {...props}
     />
   )
@@ -30,7 +30,7 @@ export const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttrib
   ({ className, ...props }, ref) => (
     <h2
       ref={ref}
-      className={cn("font-semibold text-sm", className)}
+      className={cn("font-semibold text-sm text-gray-900 dark:text-slate-50", className)}
       {...props}
     />
   )
@@ -41,7 +41,7 @@ export const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTML
   ({ className, ...props }, ref) => (
     <p
       ref={ref}
-      className={cn("text-xs font-medium text-gray-500", className)}
+      className={cn("text-xs font-medium text-gray-500 dark:text-slate-400", className)}
       {...props}
     />
   )

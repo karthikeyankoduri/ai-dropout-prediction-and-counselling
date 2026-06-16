@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { Landing } from './pages/Landing';
 import { Login } from './pages/Login';
 import { StudentLayout } from './layouts/StudentLayout';
 import { StudentDashboard } from './pages/student/Dashboard';
@@ -24,18 +25,42 @@ import { MLPredictor } from './pages/counsellor/MLPredictor';
 import { ClassSelection } from './pages/counsellor/ClassSelection';
 import { useAuthStore } from './store/authStore';
 
+import { useThemeStore } from './store/themeStore';
+
 export default function App() {
   const setupFirebase = useAuthStore(state => state.setupFirebase);
+  const theme = useThemeStore(state => state.theme);
 
   useEffect(() => {
     setupFirebase();
   }, [setupFirebase]);
 
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+
+    if (theme === 'system') {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.add(systemTheme);
+      
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = (e: MediaQueryListEvent) => {
+        root.classList.remove('light', 'dark');
+        root.classList.add(e.matches ? 'dark' : 'light');
+      };
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    } else {
+      root.classList.add(theme);
+    }
+  }, [theme]);
+
   return (
     <GoogleOAuthProvider clientId="644519773626-s97a7q6hhhlvpq4hkl1517emb1ec5nd3.apps.googleusercontent.com">
       <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         
         {/* Student Routes */}
         <Route path="/student" element={<StudentLayout />}>

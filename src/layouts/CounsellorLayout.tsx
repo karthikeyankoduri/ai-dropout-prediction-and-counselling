@@ -23,7 +23,7 @@ export const counsellorNavItems = [
   { name: 'Analytics', href: '/counsellor/analytics', icon: TrendingUp },
   { name: 'Students Data', href: '/counsellor/students-data', icon: Database },
   { name: 'Settings', href: '/counsellor/settings', icon: Settings },
-  { name: 'Logout', href: '/', icon: LogOut },
+  { name: 'Logout', href: '/login', icon: LogOut },
 ];
 
 export const CounsellorLayout: React.FC = () => {

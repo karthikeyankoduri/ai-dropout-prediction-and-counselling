@@ -5,14 +5,28 @@ import { Button } from '@/src/components/ui/Button';
 import { Search, Filter, MoreVertical, MessageSquare, Calendar } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { useStudentStore } from '@/src/store/studentStore';
+import { useAuthStore } from '@/src/store/authStore';
 
 export const Students: React.FC = () => {
   const students = useStudentStore(state => state.students);
   const fetchStudents = useStudentStore(state => state.fetchStudents);
+  const counsellorClass = useAuthStore(state => state.counsellorClass);
+
+  const [searchTerm, setSearchTerm] = React.useState('');
+  const [riskFilter, setRiskFilter] = React.useState('all');
 
   React.useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
+    if (counsellorClass) {
+      fetchStudents();
+    }
+  }, [fetchStudents, counsellorClass]);
+
+  const filteredStudents = students.filter(student => {
+    const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          student.id.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRisk = riskFilter === 'all' || student.risk === riskFilter;
+    return matchesSearch && matchesRisk;
+  });
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       <div className="flex justify-between items-end">
@@ -21,9 +35,19 @@ export const Students: React.FC = () => {
           <p className="text-gray-500 mt-1">Manage and view all students under your purview.</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-2">
-             <Filter className="w-4 h-4" /> Filter
-          </Button>
+          <div className="relative">
+             <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+             <select 
+               className="pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-gray-400 focus:ring-1 focus:ring-gray-400 appearance-none cursor-pointer hover:bg-gray-50 transition-colors"
+               value={riskFilter}
+               onChange={(e) => setRiskFilter(e.target.value)}
+             >
+               <option value="all">All Risks</option>
+               <option value="high-risk">High Risk</option>
+               <option value="at-risk">At Risk</option>
+               <option value="safe">Safe</option>
+             </select>
+          </div>
         </div>
       </div>
 
@@ -33,11 +57,13 @@ export const Students: React.FC = () => {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input 
               type="text" 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search students by name or ID..." 
               className="pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-gray-400 focus:ring-1 focus:ring-gray-400 transition-all w-80"
             />
           </div>
-          <div className="text-sm text-gray-500 font-medium">Showing {students.length} students</div>
+          <div className="text-sm text-gray-500 font-medium">Showing {filteredStudents.length} students</div>
         </div>
 
         <div className="overflow-x-auto text-sm">
@@ -54,7 +80,7 @@ export const Students: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {students.map((student) => (
+              {filteredStudents.map((student) => (
                 <tr key={student.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4 font-medium text-gray-900">
                      <div className="flex items-center gap-3">

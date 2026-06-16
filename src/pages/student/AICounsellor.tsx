@@ -208,7 +208,7 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
                  body: JSON.stringify({
                    api_key: TAVILY_API_KEY,
                    query: args.query,
-                   search_depth: "basic",
+                   search_depth: "advanced",
                    include_answer: false,
                    max_results: 5
                  })
@@ -260,7 +260,7 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
                  body: JSON.stringify({
                    api_key: TAVILY_API_KEY,
                    query: args.query,
-                   search_depth: "basic",
+                   search_depth: "advanced",
                    include_answer: false,
                    max_results: 5
                  })
@@ -336,25 +336,25 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-gray-50/50">
+    <div className="flex flex-col h-[calc(100vh-4rem)] bg-gray-50/50 dark:bg-slate-950 transition-colors">
       {/* Header Area inside page */}
-      <div className="shrink-0 p-6 max-w-5xl mx-auto w-full flex items-center justify-between border-b border-gray-100">
+      <div className="shrink-0 p-6 max-w-5xl mx-auto w-full flex items-center justify-between border-b border-gray-100 dark:border-slate-800">
         <div className="flex items-center gap-4">
-          <div className="h-10 w-10 rounded-full bg-gray-900 flex items-center justify-center shadow-md">
+          <div className="h-10 w-10 rounded-full bg-gray-900 dark:bg-slate-800 flex items-center justify-center shadow-md">
             <BrainCircuit className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="text-lg font-medium text-gray-900">AI Counsellor</h2>
+            <h2 className="text-lg font-medium text-gray-900 dark:text-slate-50">AI Counsellor</h2>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-xs text-gray-500 font-medium">Online &middot; Powered by Groq Llama 3.1</span>
+              <span className="text-xs text-gray-500 dark:text-slate-400 font-medium">Online &middot; Powered by Groq Llama 3.1</span>
             </div>
           </div>
         </div>
         <div className="hidden sm:flex items-center gap-2">
-           <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-gray-200">
+           <div className="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-full border border-gray-200 dark:border-slate-800">
              <Smile className="w-4 h-4 text-emerald-500" />
-             <span className="text-xs font-medium text-gray-700">Detected: Receptive</span>
+             <span className="text-xs font-medium text-gray-700 dark:text-slate-300">Detected: Receptive</span>
            </div>
         </div>
       </div>
@@ -375,12 +375,12 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
               >
                 <div className={cn(
                   "shrink-0 h-8 w-8 rounded-full flex items-center justify-center",
-                  message.role === 'assistant' ? "bg-gray-900" : "bg-gray-200"
+                  message.role === 'assistant' ? "bg-gray-900 dark:bg-slate-700" : "bg-gray-200 dark:bg-slate-800"
                 )}>
                   {message.role === 'assistant' ? (
                     <Sparkles className="w-4 h-4 text-white" />
                   ) : (
-                    <span className="text-xs font-semibold text-gray-700">A</span>
+                    <span className="text-xs font-semibold text-gray-700 dark:text-slate-400">A</span>
                   )}
                 </div>
                 <div className={cn(
@@ -390,12 +390,12 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
                   <div className={cn(
                     "px-5 py-3.5 rounded-2xl text-sm leading-relaxed",
                     message.role === 'user' 
-                      ? "bg-gray-900 text-white rounded-tr-sm" 
-                      : "bg-white text-gray-800 border border-gray-100 rounded-tl-sm shadow-sm"
+                      ? "bg-gray-900 dark:bg-slate-50 text-white dark:text-slate-900 rounded-tr-sm" 
+                      : "bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-200 border border-gray-100 dark:border-slate-700 rounded-tl-sm shadow-sm"
                   )}>
                     {message.content}
                   </div>
-                  <span className="text-[10px] text-gray-400 font-medium px-1">{message.time}</span>
+                  <span className="text-[10px] text-gray-400 dark:text-slate-500 font-medium px-1">{message.time}</span>
                 </div>
               </motion.div>
             ))}
@@ -406,13 +406,13 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
                 animate={{ opacity: 1, y: 0 }}
                 className="flex gap-4 max-w-[85%]"
               >
-                <div className="shrink-0 h-8 w-8 rounded-full bg-gray-900 flex items-center justify-center">
+                <div className="shrink-0 h-8 w-8 rounded-full bg-gray-900 dark:bg-slate-700 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-white" />
                 </div>
-                <div className="px-5 py-4 rounded-2xl bg-white border border-gray-100 rounded-tl-sm shadow-sm flex items-center gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+                <div className="px-5 py-4 rounded-2xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-tl-sm shadow-sm flex items-center gap-1.5">
+                  <div className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-slate-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-slate-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-slate-500 animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               </motion.div>
             )}
@@ -421,7 +421,7 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
       </div>
 
       {/* Input Area */}
-      <div className="shrink-0 bg-white border-t border-gray-100 px-6 py-4">
+      <div className="shrink-0 bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-slate-800 px-6 py-4">
         <div className="max-w-3xl mx-auto">
           {messages.length === 1 && (
             <div className="flex flex-wrap gap-2 mb-4">
@@ -429,7 +429,7 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
                 <button
                   key={i}
                   onClick={() => setInput(prompt)}
-                  className="text-xs font-medium px-3 py-1.5 rounded-full bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+                  className="text-xs font-medium px-3 py-1.5 rounded-full bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-900 dark:hover:text-slate-50 transition-colors"
                 >
                   {prompt}
                 </button>
@@ -443,12 +443,12 @@ const TAVILY_API_KEY = import.meta.env.VITE_TAVILY_API_KEY || "";
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Share what's on your mind..."
-                className="w-full bg-gray-50 border border-gray-200 rounded-2xl pl-5 pr-14 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-300 transition-all placeholder:text-gray-400"
+                className="w-full bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl pl-5 pr-14 py-4 text-sm text-gray-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-gray-900/10 dark:focus:ring-slate-700 focus:border-gray-300 dark:focus:border-slate-600 transition-all placeholder:text-gray-400 dark:placeholder:text-slate-500"
               />
               <button 
                 onClick={handleSend}
                 disabled={!input.trim()}
-                className="absolute right-2.5 p-2 bg-gray-900 text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 disabled:bg-gray-300 transition-colors"
+                className="absolute right-2.5 p-2 bg-gray-900 dark:bg-slate-50 text-white dark:text-slate-900 rounded-xl hover:bg-gray-800 dark:hover:bg-slate-200 disabled:opacity-50 disabled:bg-gray-300 transition-colors"
               >
                 <Send className="w-4 h-4" />
               </button>

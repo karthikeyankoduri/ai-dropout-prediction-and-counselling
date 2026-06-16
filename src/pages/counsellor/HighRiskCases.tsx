@@ -7,14 +7,19 @@ import { useStudentStore } from '@/src/store/studentStore';
 import { useSessionStore } from '@/src/store/sessionStore';
 import { useAuthStore } from '@/src/store/authStore';
 import { createMeetLink, sendGmail } from '@/src/lib/googleApi';
+import { collection, addDoc } from 'firebase/firestore';
+import { db } from '@/src/lib/firebase';
 
 export const HighRiskCases: React.FC = () => {
   const storeStudents = useStudentStore(state => state.students);
   const fetchStudents = useStudentStore(state => state.fetchStudents);
+  const counsellorClass = useAuthStore(state => state.counsellorClass);
 
   React.useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
+    if (counsellorClass) {
+      fetchStudents();
+    }
+  }, [fetchStudents, counsellorClass]);
   
   const addSession = useSessionStore(state => state.addSession);
   const googleAccessToken = useAuthStore(state => state.googleAccessToken);
@@ -72,6 +77,21 @@ export const HighRiskCases: React.FC = () => {
          status: 'Upcoming',
          meetLink: meetLink
       });
+
+      // 4. Send notification to student
+      try {
+        await addDoc(collection(db, 'notifications'), {
+          recipient: schedulingStudent.id,
+          title: "Meeting Scheduled",
+          message: `Your counsellor has scheduled a meeting on ${meetDate} at ${formattedTime}. Check your email for the Meet link.`,
+          type: 'calendar',
+          unread: true,
+          time: 'Just now'
+        });
+      } catch (e) {
+        console.error("Failed to add notification:", e);
+      }
+
       alert('Session scheduled successfully! Meet link generated and email sent.');
       setSchedulingStudent(null);
     } catch (err: any) {

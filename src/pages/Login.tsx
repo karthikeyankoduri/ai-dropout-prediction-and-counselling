@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardContent } from '@/src/components/ui/Card';
 import { Button } from '@/src/components/ui/Button';
 import { motion } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Sparkles, User, Lock, Mail } from 'lucide-react';
 import { useAuthStore } from '@/src/store/authStore';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -83,17 +83,17 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex transition-colors duration-300">
       {/* Brand Side - Left */}
       <div className="hidden lg:flex lg:w-1/2 bg-gray-900 text-white flex-col justify-between p-12 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white via-gray-900 to-black pointer-events-none" />
         
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center">
-            <span className="text-gray-900 font-bold text-xl">S</span>
+        <Link to="/" className="relative z-10 flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity">
+          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+            <span className="text-white font-bold text-xl">R</span>
           </div>
-          <span className="text-xl font-medium tracking-tight">Serene</span>
-        </div>
+          <span className="text-xl font-medium tracking-tight text-white">RetainIQ</span>
+        </Link>
 
         <div className="relative z-10 max-w-md">
           <Sparkles className="w-8 h-8 text-white/50 mb-6" />
@@ -105,40 +105,40 @@ export const Login: React.FC = () => {
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-4 text-sm text-gray-400">
-          <span>&copy; 2026 Serene Inc.</span>
+        <div className="absolute bottom-8 left-12 text-gray-500 text-sm flex gap-6">
+          <span>&copy; 2026 RetainIQ Inc.</span>
           <span>Privacy Policy</span>
           <span>Terms of Service</span>
         </div>
       </div>
 
       {/* Login Side - Right */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gray-50 dark:bg-slate-950">
         <div className="max-w-md w-full">
-          <div className="lg:hidden flex items-center gap-3 mb-10">
-            <div className="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold text-xl">S</span>
+          <Link to="/" className="lg:hidden flex items-center gap-3 mb-10 cursor-pointer hover:opacity-90 transition-opacity">
+            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md">
+              <span className="text-white font-bold text-xl">R</span>
             </div>
-            <span className="text-xl font-medium tracking-tight text-gray-900">Serene</span>
-          </div>
+            <span className="text-xl font-medium tracking-tight text-gray-900 dark:text-slate-50">RetainIQ</span>
+          </Link>
           
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <h2 className="text-3xl font-semibold text-gray-900 tracking-tight mb-2">Welcome back</h2>
-            <p className="text-gray-500 mb-8">Please login to your portal to continue.</p>
+            <h2 className="text-3xl font-semibold text-gray-900 dark:text-slate-50 tracking-tight mb-2">Welcome back</h2>
+            <p className="text-gray-500 dark:text-slate-400 mb-8">Please login to your portal to continue.</p>
 
-            <div className="flex bg-gray-100 p-1 rounded-lg mb-6">
+            <div className="flex bg-gray-100 dark:bg-slate-800 p-1 rounded-lg mb-6">
               <button
-                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'student' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'student' ? 'bg-white dark:bg-slate-700 shadow-sm text-gray-900 dark:text-slate-50' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'}`}
                 onClick={() => setActiveTab('student')}
               >
                 Student Portal
               </button>
               <button
-                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'counsellor' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'counsellor' ? 'bg-white dark:bg-slate-700 shadow-sm text-gray-900 dark:text-slate-50' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'}`}
                 onClick={() => setActiveTab('counsellor')}
               >
                 Counsellor Portal
@@ -150,9 +150,9 @@ export const Login: React.FC = () => {
                 {activeTab === 'student' ? (
                   <form onSubmit={handleStudentLogin} className="space-y-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700 block">Student ID</label>
+                      <label className="text-sm font-medium text-gray-700 dark:text-slate-300 block">Student ID</label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-slate-500">
                           <User className="w-5 h-5" />
                         </div>
                         <input 
@@ -160,21 +160,21 @@ export const Login: React.FC = () => {
                           required
                           value={studentId}
                           onChange={(e) => setStudentId(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none" 
+                          className="w-full pl-10 pr-4 py-2 bg-transparent border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500" 
                           placeholder="e.g. STU-001" 
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700 block">Password</label>
+                      <label className="text-sm font-medium text-gray-700 dark:text-slate-300 block">Password</label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-slate-500">
                           <Lock className="w-5 h-5" />
                         </div>
                         <input 
                           type="password" 
                           required
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none" 
+                          className="w-full pl-10 pr-4 py-2 bg-transparent border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500" 
                           placeholder="••••••••" 
                         />
                       </div>
@@ -186,9 +186,9 @@ export const Login: React.FC = () => {
                 ) : (
                   <form onSubmit={handleCounsellorLogin} className="space-y-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700 block">Work Email</label>
+                      <label className="text-sm font-medium text-gray-700 dark:text-slate-300 block">Work Email</label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-slate-500">
                           <Mail className="w-5 h-5" />
                         </div>
                         <input 
@@ -196,15 +196,15 @@ export const Login: React.FC = () => {
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none" 
+                          className="w-full pl-10 pr-4 py-2 bg-transparent border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500" 
                           placeholder="counsellor@univ.edu" 
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-gray-700 block">Password</label>
+                      <label className="text-sm font-medium text-gray-700 dark:text-slate-300 block">Password</label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-slate-500">
                           <Lock className="w-5 h-5" />
                         </div>
                         <input 
@@ -212,20 +212,20 @@ export const Login: React.FC = () => {
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none" 
+                          className="w-full pl-10 pr-4 py-2 bg-transparent border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-600 focus:border-transparent outline-none text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500" 
                           placeholder="••••••••" 
                         />
                       </div>
                     </div>
-                    <Button type="submit" disabled={isLoading} className="w-full h-11 text-base font-medium bg-gray-900 hover:bg-gray-800 mt-2">
+                    <Button type="submit" disabled={isLoading} className="w-full h-11 text-base font-medium bg-gray-900 hover:bg-gray-800 dark:bg-slate-50 dark:hover:bg-slate-200 text-white dark:text-slate-900 mt-2">
                       {isLoading ? 'Signing In...' : 'Sign In as Counsellor'}
                     </Button>
                     <div className="relative mt-6 mb-4">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-200"></div>
+                        <div className="w-full border-t border-gray-200 dark:border-slate-800"></div>
                       </div>
                       <div className="relative flex justify-center text-sm">
-                        <span className="px-2 bg-white text-gray-500">Or continue with</span>
+                        <span className="px-2 bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400">Or continue with</span>
                       </div>
                     </div>
                     <Button 
@@ -266,8 +266,8 @@ export const Login: React.FC = () => {
             </Card>
 
             <div className="text-center">
-              <p className="text-sm text-gray-500">
-                Having trouble signing in? <a href="#" className="font-medium text-gray-900 hover:underline">Contact IT Support</a>
+              <p className="text-sm text-gray-500 dark:text-slate-400">
+                Having trouble signing in? <a href="#" className="font-medium text-gray-900 dark:text-slate-300 hover:underline">Contact IT Support</a>
               </p>
             </div>
           </motion.div>

@@ -23,7 +23,7 @@ export const studentNavItems = [
   { name: 'Scholarships', href: '/student/scholarships', icon: GraduationCap },
   { name: 'Notifications', href: '/student/notifications', icon: Bell },
   { name: 'Settings', href: '/student/settings', icon: Settings },
-  { name: 'Logout', href: '/', icon: LogOut },
+  { name: 'Logout', href: '/login', icon: LogOut },
 ];
 
 export const StudentLayout: React.FC = () => {
